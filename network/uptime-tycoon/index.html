@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uptime Tycoon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#F2F3FB;--surface:#fff;--surface2:#E6E8F6;--text:#161A3A;--muted:#4F5586;--line:#C9CEEA;--accent:#FFB547;--accent-ink:#2A1B00;--accent-text:#8A4F00;
+--safe:#0B7A55;--safe-bg:#DDF5EC;--danger:#BE2237;--danger-bg:#FBE3E6;--info:#0B64A0;--info-bg:#DDEEFA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12152B;--surface:#1B2040;--surface2:#262C57;--text:#ECEBFA;--muted:#A5AAD3;--line:#363E70;--accent-text:#FFC36B;--safe:#5BE3B0;--safe-bg:#12392F;--danger:#FF7081;--danger-bg:#41202C;--info:#78CBFF;--info-bg:#16344D}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12152B;--surface:#1B2040;--surface2:#262C57;--text:#ECEBFA;--muted:#A5AAD3;--line:#363E70;--accent-text:#FFC36B;--safe:#5BE3B0;--safe-bg:#12392F;--danger:#FF7081;--danger-bg:#41202C;--info:#78CBFF;--info-bg:#16344D}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16.5px;line-height:1.5}
+h1,h2,h3{font-family:'Bricolage Grotesque','Figtree',system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:800}h2{font-size:1.25rem;font-weight:700}h3{font-size:1.02rem;font-weight:700}
+p{margin:0 0 .8em;max-width:68ch}.wrap{max-width:1000px;margin:0 auto;padding:22px 18px 60px}.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.stat b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:2rem;font-weight:800;line-height:1}.stat span{color:var(--muted);font-size:.9rem}
+.stat.big b{font-size:3rem;color:var(--accent-text)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.click{width:100%;font-size:1.2rem;padding:18px;border-radius:14px}
+.racks{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 0;min-height:28px}
+.rack{width:16px;height:26px;border-radius:3px;background:var(--surface2);border:1px solid var(--line);position:relative}
+.rack::after{content:"";position:absolute;left:4px;top:4px;width:6px;height:3px;border-radius:2px;background:var(--safe)}
+.down .rack::after{background:var(--danger)}.down .rack{opacity:.55}
+.up{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}.up:first-of-type{border-top:0}
+.up p{margin:0;font-size:.9rem;color:var(--muted);grid-column:1/-1}.up .own{color:var(--safe);font-weight:700}
+.cov{display:grid;grid-template-columns:110px 1fr 42px;gap:8px;align-items:center;font-size:.9rem;margin:5px 0}
+.bar{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden}.bar span{display:block;height:100%;background:var(--safe);transition:width .4s}
+.bar.t span{background:var(--accent);transition:none}
+.alert{border:2px solid var(--accent);border-radius:14px;padding:12px 14px;background:var(--surface)}
+.alert .opts{display:grid;gap:8px;margin-top:10px}
+.feed{list-style:none;padding:0;margin:0;max-height:300px;overflow:auto}
+.feed li{padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:.93rem;border-left:4px solid var(--line);background:var(--surface2)}
+.feed li.bad{border-color:var(--danger);background:var(--danger-bg)}.feed li.good{border-color:var(--safe);background:var(--safe-bg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Uptime Tycoon</h1>
+  <p class="muted">Grow your data center, but every server is something to defend. Earn credits, buy protection, and triage alerts before attackers cash in.</p>
+
+  <div class="stats">
+    <div class="stat big"><b id="cr">0</b><span>credits</span></div>
+    <div class="stat"><b id="cps">0</b><span>credits per second</span></div>
+    <div class="stat"><b id="srv">1</b><span>servers</span></div>
+    <div class="stat"><b id="cul">0</b><span>security culture</span></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="card">
+        <button class="btn click" data-a="click" id="clk">Process requests</button>
+        <div class="row" style="margin-top:12px"><button class="btn" data-a="buyserver" data-cost="0" id="bs">Buy server</button><span class="muted" id="bsd"></span></div>
+        <div class="racks" id="racks" aria-hidden="true"></div>
+        <p id="outage" class="muted" style="margin:10px 0 0" aria-live="polite"></p>
+      </div>
+      <div class="card"><h2>Security upgrades</h2><div id="ups"></div></div>
+    </div>
+    <div>
+      <div class="card"><h2>Alerts</h2><div id="alert" aria-live="polite"></div></div>
+      <div class="card"><h2>Your protection</h2><div id="cov"></div><p class="muted" id="rate" style="margin:10px 0 0"></p></div>
+      <div class="card"><h2>Incident log</h2><ul class="feed" id="feed" aria-live="polite"></ul></div>
+      <div class="card" id="rebootcard" hidden><h2>Reboot</h2>
+        <p id="rebootd"></p><button class="btn" data-a="reboot">Reboot the company</button></div>
+    </div>
+  </div>
+  <p><button class="btn ghost" data-a="reset">Reset progress</button></p>
+</div>
+<script>
+(function(){
+'use strict';
+/*LOGIC*/
+const UPS=[
+  {id:'patch',name:'Auto-patching',cost:300,prevent:{ransom:.5,breach:.25},desc:'Fixes known holes automatically. Cuts ransomware by half and stolen-login breaches by a quarter.'},
+  {id:'fw',name:'Firewall',cost:350,prevent:{outage:.7,breach:.2},desc:'Filters traffic at the edge. Stops most flood attacks and some break-in attempts.'},
+  {id:'mfa',name:'Two-factor login',cost:400,prevent:{breach:.8},desc:'A stolen password alone is no longer enough. Blocks most credential breaches.'},
+  {id:'backup',name:'Offline backups',cost:500,prevent:{},desc:'Copies kept where attackers cannot reach them. If ransomware hits, you restore instead of paying.'},
+  {id:'mon',name:'Monitoring and alerts',cost:800,prevent:{},desc:'Catches attacks early, so every incident does half the damage.'},
+  {id:'train',name:'Security training',cost:1200,prevent:{breach:.3,ransom:.2},desc:'Staff spot phishing before clicking. Cuts breaches and ransomware that start with a bad email.'}
+];
+const TYPES={
+  ransom:{name:'Ransomware',lesson:'Patching closes the holes ransomware uses, and offline backups let you recover without paying.'},
+  breach:{name:'Stolen login',lesson:'Two-factor login and training make a stolen password far less useful.'},
+  outage:{name:'Flood attack',lesson:'A firewall filters junk traffic before it can knock your servers over.'}
+};
+const ALERTS=[
+  {t:'400 failed logins from one address in under a minute.',a:'real',why:'That pattern is a password-guessing attack. Isolate the source.'},
+  {t:'Nightly backup finished with 0 errors.',a:'false',why:'A routine success message. No action needed.'},
+  {t:'An email to finance says "The CEO needs gift cards now. Reply quietly."',a:'phish',why:'Urgency, secrecy and gift cards are classic scam signs. Report it.'},
+  {t:'An admin account just signed in from a new country at 3 a.m.',a:'real',why:'Unusual place and time for a powerful account. Treat it as a possible takeover.'},
+  {t:'Disk usage on server 2 reached 71%.',a:'false',why:'Worth watching, but not an attack.'},
+  {t:'A text says "Verify your server password" and links to a login page you do not recognise.',a:'phish',why:'Real systems do not ask for passwords through texted links. Report it.'},
+  {t:'An unknown program is encrypting files on server 4.',a:'real',why:'That is what ransomware looks like. Isolate the server now.'},
+  {t:'Your own update system says patches will install tonight.',a:'false',why:'Expected maintenance from a system you trust.'},
+  {t:'An invoice email from "acc0unts-payable.example" asks you to update bank details.',a:'phish',why:'The sender domain is a lookalike. Report it and check through a known contact.'}
+];
+const fresh=()=>({credits:0,run:0,servers:1,ups:{},culture:0,reboots:0});
+const serverCost=S=>Math.floor(20*Math.pow(1.15,S.servers-1));
+const mult=S=>1+.15*S.culture;
+const owned=S=>UPS.filter(u=>S.ups[u.id]);
+function prevent(S,type){let q=1;owned(S).forEach(u=>{q*=1-(u.prevent[type]||0);});return 1-q;}
+const soften=S=>S.ups.mon?.5:1;
+function incidentRate(S){return Math.min(.03,.003+.0004*S.servers)*(1-Math.min(.5,.06*S.culture));}
+function fmt(n){
+  if(n<1000)return n<10?n.toFixed(1):String(Math.floor(n));
+  const u=['k','M','B','T'];let i=-1;while(n>=1000&&i<3){n/=1000;i++;}
+  return n.toFixed(n<10?2:1)+u[i];
+}
+/*ENDLOGIC*/
+
+const $=s=>document.querySelector(s);
+const SAVE='uptime.v1';
+let S=fresh();
+try{const r=localStorage.getItem(SAVE);if(r)S=Object.assign(fresh(),JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+let outageUntil=0,alertNow=null,nextAlert=Date.now()+20000,feed=[];
+const down=()=>Date.now()<outageUntil;
+const cps=()=>down()?0:S.servers*mult(S);
+function log(kind,text){feed.unshift({kind,text});if(feed.length>14)feed.pop();drawFeed();}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function incident(){
+  const keys=Object.keys(TYPES),k=keys[Math.floor(Math.random()*keys.length)],T=TYPES[k];
+  if(Math.random()<prevent(S,k)){log('good',`Blocked: attempted ${T.name.toLowerCase()}. Your defenses held.`);return;}
+  const sf=soften(S);
+  if(k==='outage'){
+    const secs=Math.round(14*sf);outageUntil=Date.now()+secs*1000;
+    log('bad',`${T.name}! Production is down for ${secs} seconds. ${T.lesson}`);
+  }else{
+    const frac=(k==='ransom'?(S.ups.backup?.1:.5):.3)*sf,lost=Math.floor(S.credits*frac);
+    S.credits-=lost;
+    log('bad',`${T.name}! You lost ${fmt(lost)} credits (${Math.round(frac*100)}%). ${T.lesson}`);
+  }
+}
+function spawnAlert(){
+  const a=ALERTS[Math.floor(Math.random()*ALERTS.length)];
+  alertNow={a,end:Date.now()+10000};drawAlert();
+}
+function resolveAlert(choice){
+  if(!alertNow)return;
+  const a=alertNow.a;alertNow=null;
+  nextAlert=Date.now()+25000+Math.random()*25000;
+  if(choice===a.a){
+    const bonus=Math.max(50,Math.floor(cps()*20));S.credits+=bonus;S.run+=bonus;
+    log('good',`Correct. +${fmt(bonus)} credits. ${a.why}`);
+  }else{
+    const pen=Math.floor(S.credits*.06);S.credits-=pen;
+    log('bad',choice==='timeout'?`Too slow. The alert expired and cost you ${fmt(pen)} credits. ${a.why}`:`Wrong call. That cost ${fmt(pen)} credits. ${a.why}`);
+  }
+  drawAlert();
+}
+
+/* ---- drawing ---- */
+function drawFeed(){
+  $('#feed').innerHTML=feed.length?feed.map(f=>`<li class="${f.kind}">${esc(f.text)}</li>`).join(''):'<li>Nothing yet. Keep growing.</li>';
+}
+function drawAlert(){
+  const el=$('#alert');
+  if(!alertNow){el.innerHTML='<p class="muted" style="margin:0">All quiet. Alerts will pop up here. Decide fast.</p>';return;}
+  el.innerHTML=`<div class="alert"><p><b>${esc(alertNow.a.t)}</b></p><div class="bar t" aria-hidden="true"><span id="atime" style="width:100%"></span></div>
+  <div class="opts"><button class="btn" data-a="alert" data-v="real">Real threat: isolate it</button><button class="btn ghost" data-a="alert" data-v="false">False alarm: dismiss</button><button class="btn ghost" data-a="alert" data-v="phish">Phishing: report it</button></div></div>`;
+}
+function drawStatic(){
+  $('#bsd').textContent='Cost '+fmt(serverCost(S))+' credits';
+  $('#bs').dataset.cost=serverCost(S);
+  $('#racks').innerHTML=Array(Math.min(S.servers,70)).fill('<span class="rack"></span>').join('');
+  $('#ups').innerHTML=UPS.map(u=>`<div class="up"><b>${u.name}</b>${S.ups[u.id]?'<span class="own">Owned</span>':`<button class="btn" data-a="buy" data-id="${u.id}" data-cost="${u.cost}">Buy ${fmt(u.cost)}</button>`}<p>${u.desc}</p></div>`).join('');
+  $('#cov').innerHTML=Object.keys(TYPES).map(k=>{const p=Math.round(prevent(S,k)*100);return `<div class="cov"><span>${TYPES[k].name}</span><div class="bar"><span style="width:${p}%"></span></div><span>${p}%</span></div>`;}).join('')+
+    `<div class="cov"><span>Damage taken</span><div class="bar"><span style="width:${Math.round(soften(S)*100)}%"></span></div><span>${Math.round(soften(S)*100)}%</span></div>`;
+  const rate=incidentRate(S);
+  $('#rate').textContent=`Attack attempts arrive about every ${Math.round(1/rate)} seconds, and grow with every server you add. Upgrades block them or shrink the damage.`;
+  const canReboot=S.run>=20000;
+  $('#rebootcard').hidden=!canReboot&&!S.reboots;
+  const gain=Math.floor(Math.sqrt(S.run/5000));
+  $('#rebootd').textContent=canReboot?`Start over with a stronger security culture. You would gain ${gain} culture, worth +15% production and fewer attacks each. Everything else resets.`:`Reach 20,000 credits earned in one run to unlock a reboot. You have rebooted ${S.reboots} time${S.reboots===1?'':'s'}.`;
+  $('#rebootcard button').disabled=!canReboot;
+  $('#cul').textContent=S.culture;$('#srv').textContent=S.servers;
+}
+function drawLive(){
+  $('#cr').textContent=fmt(S.credits);
+  $('#cps').textContent=fmt(cps());
+  $('#clk').textContent='Process requests (+'+fmt(mult(S))+')';
+  document.querySelectorAll('[data-cost]').forEach(b=>{b.disabled=S.credits<+b.dataset.cost;});
+  $('#racks').parentElement.classList.toggle('down',down());
+  $('#outage').textContent=down()?`Outage! Servers offline for ${Math.ceil((outageUntil-Date.now())/1000)} more seconds.`:'';
+  const t=$('#atime');if(t&&alertNow)t.style.width=Math.max(0,(alertNow.end-Date.now())/100)+'%';
+}
+
+/* ---- loop ---- */
+let last=Date.now(),lastSave=Date.now();
+function tick(){
+  const now=Date.now(),dt=Math.min(10,(now-last)/1000);last=now;
+  const g=cps()*dt;S.credits+=g;S.run+=g;
+  if(Math.random()<1-Math.exp(-incidentRate(S)*dt))incident();
+  if(!alertNow&&now>=nextAlert)spawnAlert();
+  else if(alertNow&&now>alertNow.end)resolveAlert('timeout');
+  drawLive();
+  if(now-lastSave>5000){save();lastSave=now;drawStatic();}
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a;
+  if(a==='click'){const g=mult(S);S.credits+=g;S.run+=g;drawLive();}
+  else if(a==='buyserver'){const c=serverCost(S);if(S.credits>=c){S.credits-=c;S.servers++;drawStatic();drawLive();}}
+  else if(a==='buy'){const u=UPS.find(x=>x.id===el.dataset.id);if(u&&!S.ups[u.id]&&S.credits>=u.cost){S.credits-=u.cost;S.ups[u.id]=true;log('info','Installed '+u.name+'.');drawStatic();drawLive();save();}}
+  else if(a==='alert')resolveAlert(el.dataset.v);
+  else if(a==='reboot'){
+    if(S.run<20000)return;
+    const gain=Math.floor(Math.sqrt(S.run/5000)),c=S.culture+gain,r=S.reboots+1;
+    S=fresh();S.culture=c;S.reboots=r;outageUntil=0;
+    log('good',`Rebooted. Security culture +${gain}. Strong habits carry over even when systems restart.`);
+    drawStatic();drawLive();save();
+  }
+  else if(a==='reset'){if(confirm('Reset all progress?')){S=fresh();outageUntil=0;feed=[];alertNow=null;nextAlert=Date.now()+20000;drawFeed();drawAlert();drawStatic();drawLive();save();}}
+});
+drawFeed();drawAlert();drawStatic();drawLive();
+setInterval(tick,200);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subnet Siege</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#F2F3FB;--surface:#fff;--surface2:#E6E8F6;--text:#161A3A;--muted:#4F5586;--line:#C9CEEA;--accent:#FFB547;--accent-ink:#2A1B00;--accent-text:#8A4F00;
+--safe:#0B7A55;--safe-bg:#DDF5EC;--danger:#BE2237;--danger-bg:#FBE3E6;--info:#0B64A0;--info-bg:#DDEEFA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12152B;--surface:#1B2040;--surface2:#262C57;--text:#ECEBFA;--muted:#A5AAD3;--line:#363E70;--accent-text:#FFC36B;--safe:#5BE3B0;--safe-bg:#12392F;--danger:#FF7081;--danger-bg:#41202C;--info:#78CBFF;--info-bg:#16344D}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12152B;--surface:#1B2040;--surface2:#262C57;--text:#ECEBFA;--muted:#A5AAD3;--line:#363E70;--accent-text:#FFC36B;--safe:#5BE3B0;--safe-bg:#12392F;--danger:#FF7081;--danger-bg:#41202C;--info:#78CBFF;--info-bg:#16344D}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16.5px;line-height:1.5}
+h1,h2,h3{font-family:'Bricolage Grotesque','Figtree',system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:800}h2{font-size:1.35rem;font-weight:700}h3{font-size:1.05rem;font-weight:700}
+p{margin:0 0 .9em;max-width:68ch}.wrap{max-width:980px;margin:0 auto;padding:24px 20px 60px}.muted{color:var(--muted)}
+button,select,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:11px 18px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-bottom:16px}
+.mode{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}.mode:hover{border-color:var(--accent)}
+.mode b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:1.2rem;margin-bottom:4px}
+textarea{width:100%;min-height:96px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);word-break:break-all}
+input[type=text],select{padding:9px 11px;border-radius:10px;border:2px solid var(--line);background:var(--surface)}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0;border-left:5px solid}.fb.good{background:var(--safe-bg);border-color:var(--safe)}.fb.bad{background:var(--danger-bg);border-color:var(--danger)}.fb.info{background:var(--info-bg);border-color:var(--info)}
+.fb p:last-child{margin:0}
+.boards{display:flex;gap:18px;flex-wrap:wrap}.gw{flex:1 1 330px;min-width:0}
+.g{display:grid;grid-template-columns:64px repeat(8,minmax(0,1fr));gap:3px;align-items:center}
+.ch,.rl{font-size:.7rem;color:var(--muted);text-align:center;white-space:nowrap}.rl{text-align:right;padding-right:4px}.rl.fw{color:var(--accent-text);font-weight:700}
+.cell{aspect-ratio:1;min-width:0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:.7rem;font-weight:700;display:grid;place-items:center}
+.cell[disabled]{cursor:default}.cell:not([disabled]):hover{border-color:var(--accent);background:var(--surface2)}
+.cell.ship{background:var(--surface2)}.cell.patch{outline:2px dashed var(--accent);outline-offset:-3px}
+.cell.hit{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}.cell.miss{color:var(--muted)}.cell.blocked{background:var(--info-bg);border-color:var(--info);color:var(--info)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.tools button{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:7px 12px;font-size:.92rem}
+.tools button[aria-pressed=true]{border-color:var(--accent);background:var(--surface2);font-weight:700}.tools button[disabled]{opacity:.45}
+.status{font-weight:700;margin:6px 0}.log{list-style:none;padding:0;margin:8px 0 0;font-size:.92rem;max-height:170px;overflow:auto}.log li{padding:3px 0;border-top:1px solid var(--line)}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.8rem;font-weight:700;background:var(--surface2)}
+details{margin-bottom:12px}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Subnet Siege</h1>
+  <p class="muted">Hide your network, hunt theirs. Coordinates are real-looking IP addresses, and your defenses decide how long you last.</p>
+  <div id="main"></div>
+</div>
+<script>
+(function(){
+'use strict';
+/*PURE*/
+const N=8;
+const FLEET=[['Database','DB',5],['Web server','WS',4],['File server','FS',3],['Router','RT',3],['Workstation','PC',2]];
+const rnd=n=>Math.floor(Math.random()*n);
+const key=(r,c)=>r+','+c;
+const ip=(r,c)=>'10.0.'+(r+1)+'.'+(c+1);
+function randLayout(prev){
+  const occ=new Set(),ships=[];
+  FLEET.forEach(([name,code,len])=>{
+    for(;;){
+      const h=Math.random()<.5,r=rnd(h?N:N-len+1),c=rnd(h?N-len+1:N),cells=[];
+      for(let i=0;i<len;i++)cells.push(h?[r,c+i]:[r+i,c]);
+      if(cells.some(([a,b])=>occ.has(key(a,b))))continue;
+      cells.forEach(([a,b])=>occ.add(key(a,b)));ships.push({name,code,cells});break;
+    }
+  });
+  return {ships,fw:prev?prev.fw:rnd(N),patch:prev?prev.patch:rnd(FLEET.length)};
+}
+function validLayout(L){
+  try{
+    if(!L||L.ships.length!==FLEET.length)return false;
+    if(!(Number.isInteger(L.fw)&&L.fw>=0&&L.fw<N&&Number.isInteger(L.patch)&&L.patch>=0&&L.patch<FLEET.length))return false;
+    const occ=new Set();
+    return L.ships.every((s,i)=>{
+      const len=FLEET[i][2];if(s.name!==FLEET[i][0]||s.cells.length!==len)return false;
+      const r0=s.cells[0][0],c0=s.cells[0][1],h=len>1&&s.cells[1][0]===r0;
+      return s.cells.every(([r,c],j)=>{
+        if(!Number.isInteger(r)||!Number.isInteger(c))return false;
+        const er=h?r0:r0+j,ec=h?c0+j:c0;
+        if(r!==er||c!==ec||r<0||c<0||r>=N||c>=N||occ.has(key(r,c)))return false;
+        occ.add(key(r,c));return true;
+      });
+    });
+  }catch(e){return false;}
+}
+function Board(L){
+  const cs={},shot={};let fw=false,pt=false;
+  L.ships.forEach((s,i)=>s.cells.forEach(([r,c])=>{cs[key(r,c)]=i;}));
+  const unhit=(r,c)=>(key(r,c) in cs)&&shot[key(r,c)]!=='hit';
+  const allSunk=()=>Object.keys(cs).every(k=>shot[k]==='hit');
+  function resolve(a){
+    if(a.k==='sweep'){let n=0;for(let c=0;c<N;c++)if(unhit(a.r,c))n++;return {t:'count',n};}
+    if(a.k==='quad'){let n=0;for(let r=a.r;r<=a.r+1;r++)for(let c=a.c;c<=a.c+1;c++)if(unhit(r,c))n++;return {t:'count',n};}
+    const k=key(a.r,a.c);
+    if(shot[k])return {t:'repeat'};
+    if(a.r===L.fw&&!fw){fw=true;return {t:'blocked',why:'firewall'};}
+    const si=cs[k];
+    if(si!==undefined&&si===L.patch&&!pt){pt=true;return {t:'blocked',why:'patch'};}
+    if(si===undefined){shot[k]='miss';return {t:'miss'};}
+    shot[k]='hit';
+    const s=L.ships[si],sunk=s.cells.every(([r,c])=>shot[key(r,c)]==='hit');
+    return sunk?{t:'sunk',ship:s.name,win:allSunk()}:{t:'hit',win:allSunk()};
+  }
+  return {resolve,shot,cs,L,fwUsed:()=>fw,ptUsed:()=>pt};
+}
+/*ENDPURE*/
+
+const $=(s,r)=>(r||document).querySelector(s);
+const main=$('#main');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function commitOf(L,secret){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(L)+'|'+secret));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+  catch(e){return '';}
+}
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/\s+/g,'')))));
+
+let G=null,PC=null,CH=null;
+function newGame(mode,host){
+  G={mode,host:!!host,L:randLayout(),secret:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2),nick:'',
+     board:null,view:{shots:{},rows:{}},tool:'probe',tools:{sweep:2,quad:2},log:[],sent:[],myTurn:false,over:false,won:false,
+     readySent:false,oppHello:false,started:false,oppCommit:'',oppNick:'Opponent',oppReveal:null,verified:false,pending:null,stats:{shots:0,hits:0,scans:0}};
+}
+function say(t){G.log.unshift(t);if(G.log.length>30)G.log.pop();}
+
+/* ---------- menu ---------- */
+function menu(){
+  closeNet();G=null;
+  main.innerHTML=`
+  <div class="cards">
+    <button class="mode" data-a="bot"><b>Practice vs bot</b><span class="muted">Learn the rules on your own. No connection needed.</span></button>
+    <button class="mode" data-a="host"><b>Host a match</b><span class="muted">Create an invite code and send it to your opponent.</span></button>
+    <button class="mode" data-a="join"><b>Join a match</b><span class="muted">Paste your opponent's invite code and send back a reply.</span></button>
+  </div>
+  <details open><summary>How to play</summary><div class="card" style="margin-top:8px">
+    <p>Each player hides five systems on an 8 by 8 network: a database (5 cells), web server (4), file server (3), router (3) and workstation (2). Take turns using <b>one</b> tool per turn to find and take down the other player's systems. Sink everything to win.</p>
+    <p><b>Probe</b> checks a single address. <b>Ping sweep</b> (2 uses) reports how many live systems sit on one row. <b>Port scan</b> (2 uses) counts live systems in a 2 by 2 block.</p>
+    <p>Before the match you choose two defenses. A <b>firewall</b> blocks the first probe into one row. <b>Patching</b> makes one system shrug off its first hit. Blocked probes don't count as hits, but they do tell the attacker something is there.</p>
+    <p>For fairness, you lock in your board with a hash before play. After the game both boards are revealed and every result is checked, so nobody can lie about a hit.</p></div></details>
+  <details><summary>Teacher: make pairs</summary><div class="card" style="margin-top:8px">
+    <p class="muted">One name per line. Each pair gets a host (creates the invite) and a guest (replies).</p>
+    <textarea id="names" placeholder="Alex&#10;Sam&#10;Jordan&#10;Riley" aria-label="Student names"></textarea>
+    <div class="row"><button class="btn" data-a="pairs">Make pairs</button></div><div id="pairout" aria-live="polite"></div></div></details>`;
+}
+function makePairs(){
+  const names=$('#names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  for(let i=names.length-1;i>0;i--){const j=rnd(i+1);[names[i],names[j]]=[names[j],names[i]];}
+  let h='<ol>';
+  for(let i=0;i+1<names.length;i+=2)h+=`<li><b>${esc(names[i])}</b> hosts, <b>${esc(names[i+1])}</b> joins</li>`;
+  h+='</ol>';
+  if(names.length%2)h+=`<p class="muted">${esc(names[names.length-1])} has no partner. Practice vs bot, or join a pair as a rotating third.</p>`;
+  $('#pairout').innerHTML=names.length<2?'<p class="muted">Enter at least two names.</p>':h;
+}
+
+/* ---------- peer connection ---------- */
+function closeNet(){try{if(CH)CH.close();}catch(e){}try{if(PC)PC.close();}catch(e){}CH=null;PC=null;}
+function waitIce(pc){
+  return new Promise(res=>{
+    if(pc.iceGatheringState==='complete')return res();
+    const t=setTimeout(res,4000);
+    pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res();}});
+  });
+}
+function net(msg,cls){const n=$('#net');if(n)n.innerHTML=`<div class="fb ${cls||'info'}">${msg}</div>`;}
+function makePC(){
+  if(!window.RTCPeerConnection){net('This browser cannot make direct connections. Try practice vs bot.','bad');return null;}
+  const pc=new RTCPeerConnection({iceServers:[]});
+  pc.onconnectionstatechange=()=>{
+    if(pc.connectionState==='failed')net('The connection failed. Check that both devices are on the same Wi-Fi and that the network allows devices to see each other. See the tips below.','bad');
+  };
+  return pc;
+}
+function bindChannel(ch){
+  CH=ch;
+  ch.onopen=()=>setup();
+  ch.onmessage=e=>{try{onMsg(JSON.parse(e.data));}catch(err){}};
+  ch.onclose=()=>{if(G&&G.mode==='p2p'&&!G.over){G.over=true;G.won=false;G.dropped=true;endView();}};
+}
+const tips=`<details><summary>Connection tips</summary><div class="card" style="margin-top:8px"><ul>
+ <li>Both devices must be on the same Wi-Fi network, not one on Wi-Fi and one on mobile data.</li>
+ <li>Some school networks block devices from seeing each other (called client isolation). If it never connects, ask your teacher, or use practice mode.</li>
+ <li>Codes are long. Use the Copy button and paste the whole thing, with no extra characters.</li>
+ <li>Connections can only be made between two devices with these codes. A browser page cannot connect by typing in an IP address. That needs a separate program.</li></ul></div></details>`;
+function copyBtn(sel){return `<button class="btn ghost" data-a="copy" data-t="${sel}">Copy</button>`;}
+function hostView(){
+  newGame('p2p',true);
+  main.innerHTML=`<button class="btn ghost" data-a="menu">Back</button><div class="card" style="margin-top:12px"><h2>Host a match</h2>
+  <p><b>Step 1.</b> Create an invite and send it to your opponent.</p>
+  <div class="row"><button class="btn" data-a="mkinvite" id="mki">Create invite</button></div>
+  <div id="step2" hidden><textarea id="inv" readonly aria-label="Invite code"></textarea><div class="row">${copyBtn('#inv')}</div>
+  <p><b>Step 2.</b> Paste their reply code here.</p><textarea id="rep" aria-label="Reply code"></textarea>
+  <div class="row"><button class="btn" data-a="hostgo">Connect</button></div></div><div id="net"></div></div>${tips}`;
+}
+async function mkInvite(){
+  const pc=makePC();if(!pc)return;PC=pc;
+  $('#mki').disabled=true;net('Creating invite...');
+  bindChannel(pc.createDataChannel('siege'));
+  await pc.setLocalDescription(await pc.createOffer());await waitIce(pc);
+  $('#inv').value=enc({type:pc.localDescription.type,sdp:pc.localDescription.sdp});
+  $('#step2').hidden=false;net('Invite ready. Send it to your opponent.');
+}
+async function hostGo(){
+  try{await PC.setRemoteDescription(dec($('#rep').value));net('Connecting...');}
+  catch(e){net('That reply code did not work. Paste the whole code and try again.','bad');}
+}
+function joinView(){
+  newGame('p2p',false);
+  main.innerHTML=`<button class="btn ghost" data-a="menu">Back</button><div class="card" style="margin-top:12px"><h2>Join a match</h2>
+  <p><b>Step 1.</b> Paste the host's invite code.</p><textarea id="inv" aria-label="Invite code"></textarea>
+  <div class="row"><button class="btn" data-a="mkreply">Create reply</button></div>
+  <div id="step2" hidden><p><b>Step 2.</b> Send this reply back to the host. The match starts once they connect.</p>
+  <textarea id="rep" readonly aria-label="Reply code"></textarea><div class="row">${copyBtn('#rep')}</div></div><div id="net"></div></div>${tips}`;
+}
+async function mkReply(){
+  let offer;try{offer=dec($('#inv').value);}catch(e){net('That invite code did not work. Paste the whole code and try again.','bad');return;}
+  const pc=makePC();if(!pc)return;PC=pc;net('Creating reply...');
+  pc.ondatachannel=e=>bindChannel(e.channel);
+  try{
+    await pc.setRemoteDescription(offer);await pc.setLocalDescription(await pc.createAnswer());await waitIce(pc);
+    $('#rep').value=enc({type:pc.localDescription.type,sdp:pc.localDescription.sdp});
+    $('#step2').hidden=false;net('Reply ready. Send it to the host.');
+  }catch(e){net('Could not use that invite. Ask the host for a fresh one.','bad');}
+}
+function send(m){try{CH.send(JSON.stringify(m));}catch(e){}}
+
+/* ---------- setup ---------- */
+function setupHTML(){
+  return `<div class="card"><h2>Set up your network</h2>
+  <div class="boards"><div class="gw">${gridHTML('mine',true)}</div>
+  <div class="gw"><p class="muted">Ships are fixed for this match. Shuffle until you like the layout, then pick your two defenses.</p>
+  <div class="row"><button class="btn ghost" data-a="shuffle">Shuffle layout</button></div>
+  <div class="row"><label>Firewall row <select data-s="fw">${[0,1,2,3,4,5,6,7].map(r=>`<option value="${r}" ${G.L.fw===r?'selected':''}>10.0.${r+1}.x</option>`).join('')}</select></label></div>
+  <div class="row"><label>Patch this system <select data-s="patch">${FLEET.map((f,i)=>`<option value="${i}" ${G.L.patch===i?'selected':''}>${f[0]}</option>`).join('')}</select></label></div>
+  <div class="row"><label>Nickname <input type="text" data-s="nick" maxlength="16" value="${esc(G.nick)}" placeholder="optional"></label></div>
+  <div class="row"><button class="btn" data-a="ready">${G.mode==='bot'?'Start match':'Lock in and ready'}</button></div><div id="wait" aria-live="polite"></div></div></div></div>`;
+}
+function setup(){if(!G)return;main.innerHTML=setupHTML();}
+async function ready(){
+  if(G.mode==='bot'){
+    G.board=Board(G.L);G.botBoard=Board(randLayout());G.bot={tried:new Set(),queue:[]};
+    G.started=true;G.myTurn=true;G.oppNick='Bot';return game();
+  }
+  G.readySent=true;G.board=Board(G.L);
+  const commit=await commitOf(G.L,G.secret);
+  send({t:'hello',nick:G.nick||(G.host?'Host':'Guest'),commit});
+  $('#wait').innerHTML='<div class="fb info">Board locked. Waiting for your opponent to be ready...</div>';
+  maybeStart();
+}
+function maybeStart(){
+  if(G&&G.readySent&&G.oppHello&&!G.started){G.started=true;G.myTurn=G.host;game();}
+}
+
+/* ---------- messages ---------- */
+function onMsg(m){
+  if(!G)return;
+  if(m.t==='hello'){G.oppCommit=String(m.commit||'');G.oppNick=esc(String(m.nick||'Opponent')).slice(0,24);G.oppHello=true;maybeStart();}
+  else if(m.t==='act')incoming(m.a);
+  else if(m.t==='res'&&G.pending){const a=G.pending;G.pending=null;handleResult(a,m.r);}
+  else if(m.t==='reveal'){G.oppReveal=m;tryVerify();}
+}
+function validAct(a){
+  if(!a||!Number.isInteger(a.r)||a.r<0||a.r>=N)return false;
+  if(a.k==='sweep')return true;
+  if(!Number.isInteger(a.c)||a.c<0||a.c>=N)return false;
+  if(a.k==='probe')return true;
+  return a.k==='quad'&&a.r<N-1&&a.c<N-1;
+}
+function incoming(a){
+  if(!G||G.over||!validAct(a))return;
+  const res=G.board.resolve(a);send({t:'res',r:res});
+  say(describe(a,res,false));
+  if(res.win){finish(false);return;}
+  G.myTurn=true;game();
+}
+function describe(a,res,mine){
+  const who=mine?'You':G.oppNick,at=ip(a.r,a.c);
+  if(a.k==='sweep')return `${who} swept row 10.0.${a.r+1}.x: ${res.n} live ${res.n===1?'system':'systems'}.`;
+  if(a.k==='quad')return `${who} scanned the block at ${at}: ${res.n} live ${res.n===1?'system':'systems'}.`;
+  if(res.t==='blocked')return `${who} probed ${at}: blocked by ${res.why==='firewall'?'a firewall':'a patched system'}.`;
+  if(res.t==='sunk')return `${who} probed ${at}: hit! ${mine?'Their':'Your'} ${res.ship} is down.`;
+  if(res.t==='hit')return `${who} probed ${at}: hit.`;
+  return `${who} probed ${at}: miss.`;
+}
+
+/* ---------- playing ---------- */
+function fire(r,c){
+  if(!G||!G.myTurn||G.over)return;
+  let a;
+  if(G.tool==='probe'){const k=key(r,c),s=G.view.shots[k];if(s==='hit'||s==='miss')return;a={k:'probe',r,c};}
+  else if(G.tool==='sweep'){if(G.tools.sweep<1)return;a={k:'sweep',r};}
+  else{if(G.tools.quad<1||r>=N-1||c>=N-1){say('Port scans cover a 2 by 2 block, so pick a cell that is not in the last row or column.');return game();}a={k:'quad',r,c};}
+  G.myTurn=false;
+  if(G.mode==='bot'){game();setTimeout(()=>handleResult(a,G.botBoard.resolve(a)),350);}
+  else{G.pending=a;send({t:'act',a});game();}
+}
+function handleResult(a,res){
+  if(!G||G.over)return;
+  G.sent.push([a,res]);say(describe(a,res,true));
+  if(a.k==='probe'){
+    G.stats.shots++;
+    if(res.t==='hit'||res.t==='sunk'){G.stats.hits++;G.view.shots[key(a.r,a.c)]='hit';}
+    else if(res.t==='miss')G.view.shots[key(a.r,a.c)]='miss';
+    else if(res.t==='blocked')G.view.shots[key(a.r,a.c)]='blocked';
+  }else{
+    G.stats.scans++;G.tools[a.k]--;
+    if(a.k==='sweep')G.view.rows[a.r]=res.n;
+  }
+  if(res.win){finish(true);return;}
+  if(G.mode==='bot')setTimeout(botMove,600);
+  game();
+}
+function botMove(){
+  if(!G||G.over)return;
+  const B=G.bot;let t=null;
+  while(B.queue.length&&!t){const q=B.queue.pop();if(!B.tried.has(key(q[0],q[1])))t=q;}
+  if(!t){
+    const all=[],par=[];
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!B.tried.has(key(r,c))){all.push([r,c]);if((r+c)%2===0)par.push([r,c]);}
+    const pool=par.length?par:all;t=pool[rnd(pool.length)];
+  }
+  const a={k:'probe',r:t[0],c:t[1]},res=G.board.resolve(a);
+  if(res.t!=='blocked')B.tried.add(key(a.r,a.c));
+  if(res.t==='hit'||res.t==='sunk')[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>{const r=a.r+dr,c=a.c+dc;if(r>=0&&c>=0&&r<N&&c<N&&!B.tried.has(key(r,c)))B.queue.push([r,c]);});
+  say(describe(a,res,false));
+  if(res.win){finish(false);return;}
+  G.myTurn=true;game();
+}
+function gridHTML(kind,static_){
+  const opp=kind==='opp';let h='<div class="g" role="group" aria-label="'+(opp?'Opponent network':'Your network')+'"><span></span>';
+  for(let c=0;c<N;c++)h+=`<span class="ch">.${c+1}</span>`;
+  for(let r=0;r<N;r++){
+    const note=opp&&G.view.rows[r]!==undefined?` (${G.view.rows[r]})`:'';
+    h+=`<span class="rl ${!opp&&G.L.fw===r?'fw':''}" title="${!opp&&G.L.fw===r?'Firewall row':''}">10.0.${r+1}.x${note}${!opp&&G.L.fw===r?' ▪':''}</span>`;
+    for(let c=0;c<N;c++){
+      const k=key(r,c);
+      if(opp){
+        const s=G.view.shots[k]||'',dis=!G.myTurn||G.over||s==='hit'||s==='miss';
+        h+=`<button class="cell ${s}" data-a="fire" data-r="${r}" data-c="${c}" title="${ip(r,c)}" aria-label="${ip(r,c)} ${s||'unknown'}" ${dis?'disabled':''}>${s==='hit'?'✕':s==='miss'?'·':s==='blocked'?'▣':''}</button>`;
+      }else{
+        const mine=G.board?G.board:{cs:{},shot:{}};
+        let si;if(G.board)si=G.board.cs[k];else{G.L.ships.forEach((s,i)=>s.cells.forEach(([a,b])=>{if(a===r&&b===c)si=i;}));}
+        const sh=G.board?G.board.shot[k]:'';
+        const pat=si!==undefined&&si===G.L.patch&&!(G.board&&G.board.ptUsed());
+        h+=`<span class="cell ${si!==undefined?'ship':''} ${pat?'patch':''} ${sh||''}" title="${ip(r,c)}">${sh==='hit'?'✕':sh==='miss'?'·':si!==undefined?G.L.ships[si].code:''}</span>`;
+      }
+    }
+  }
+  return h+'</div>';
+}
+function game(){
+  if(!G||!G.started)return;
+  const T=G.tools,tb=(id,label,n)=>`<button data-a="tool" data-k="${id}" aria-pressed="${G.tool===id}" ${n===0?'disabled':''}>${label}${n===undefined?'':' ('+n+' left)'}</button>`;
+  main.innerHTML=`
+  <p class="status" aria-live="polite">${G.over?'Match over.':G.myTurn?'Your turn: pick a tool, then a target.':(G.mode==='bot'?'The bot is choosing...':'Waiting for '+G.oppNick+'...')}</p>
+  <div class="tools" role="group" aria-label="Tools">${tb('probe','Probe')}${tb('sweep','Ping sweep (row)',T.sweep)}${tb('quad','Port scan (2x2)',T.quad)}</div>
+  <div class="boards"><div class="gw"><h3>${esc(G.oppNick)}'s network</h3>${gridHTML('opp')}</div><div class="gw"><h3>Your network</h3>${gridHTML('mine')}
+  <p class="muted" style="font-size:.85rem;margin-top:6px">▪ firewall row &nbsp; dashed outline = patched system</p></div></div>
+  <div class="card" style="margin-top:12px"><h3>Activity</h3><ul class="log" aria-live="polite">${G.log.map(l=>`<li>${l}</li>`).join('')||'<li class="muted">Nothing yet.</li>'}</ul></div>`;
+}
+
+/* ---------- finish & verify ---------- */
+function finish(won){
+  G.over=true;G.won=won;
+  if(G.mode==='p2p'){send({t:'reveal',layout:G.L,secret:G.secret});setTimeout(()=>{if(G&&!G.verified&&!G.oppReveal)setVerify('Your opponent has not revealed their board yet, so their results could not be checked.','bad');},8000);}
+  endView();tryVerify();
+}
+function setVerify(msg,cls){const v=$('#verify');if(v)v.innerHTML=`<div class="fb ${cls}">${msg}</div>`;}
+async function tryVerify(){
+  if(!G||G.mode!=='p2p'||!G.over||!G.oppReveal||G.verified)return;
+  G.verified=true;const m=G.oppReveal;
+  if(!G.oppCommit)return setVerify('Verification is not available in this browser.','info');
+  if(!validLayout(m.layout))return setVerify('Your opponent\'s board was not a legal layout. This match is flagged.','bad');
+  const h=await commitOf(m.layout,String(m.secret));
+  if(h!==G.oppCommit)return setVerify('The revealed board does not match what your opponent locked in before the game. This match is flagged.','bad');
+  const b=Board(m.layout);let bad=0;
+  G.sent.forEach(([a,r])=>{if(JSON.stringify(b.resolve(a))!==JSON.stringify(r))bad++;});
+  if(bad)setVerify(`Their board matched, but ${bad} of the results they reported to you did not. This match is flagged.`,'bad');
+  else setVerify(`Verified. Their board matched the lock-in made before the game, and all ${G.sent.length} reported results were honest.`,'good');
+}
+function endView(){
+  if(!G)return;
+  const b=G.board,s=G.stats;
+  const acc=s.shots?Math.round(s.hits/s.shots*100):0;
+  const lessons=[];
+  if(b&&b.fwUsed())lessons.push(`Your firewall on row 10.0.${G.L.fw+1}.x blocked a probe. It bought you a turn, but the attacker learned something was there.`);
+  else lessons.push('Your firewall row was never tested. A defense that attackers skip still shapes where they look.');
+  if(b&&b.ptUsed())lessons.push(`Patching your ${FLEET[G.L.patch][0]} absorbed a hit. Patched systems make attackers spend extra effort.`);
+  else lessons.push('Your patched system was never hit. Patching early is cheap insurance.');
+  lessons.push(s.scans?`You used ${s.scans} scan${s.scans>1?'s':''}. Scanning shows you where systems are before you commit to attacking them, which is exactly why monitoring for scans matters on a real network.`:'You never used a scan. Scans trade a turn for information, and attackers do this constantly.');
+  main.innerHTML=`<div class="card"><h2>${G.dropped?'Opponent disconnected.':G.won?'You took down their network.':'Your network went down.'}</h2>
+  <p>Shots fired: <b>${s.shots}</b>, hits: <b>${s.hits}</b>, accuracy: <b>${acc}%</b></p>
+  <div id="verify" aria-live="polite">${G.mode==='p2p'&&!G.dropped?'<div class="fb info">Checking the match...</div>':''}</div>
+  <h3>Debrief</h3><ul>${lessons.map(l=>`<li>${l}</li>`).join('')}</ul>
+  <p class="muted">Systems you leave unprotected fall as soon as they are found. Layers of defense (firewall, patching, monitoring) buy time.</p>
+  <div class="row"><button class="btn" data-a="menu">Back to menu</button></div></div>`;
+}
+
+/* ---------- events ---------- */
+main.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a;
+  if(a==='menu')menu();
+  else if(a==='bot'){newGame('bot');setup();}
+  else if(a==='host')hostView();
+  else if(a==='join')joinView();
+  else if(a==='mkinvite')mkInvite();
+  else if(a==='hostgo')hostGo();
+  else if(a==='mkreply')mkReply();
+  else if(a==='pairs')makePairs();
+  else if(a==='copy'){const t=$(el.dataset.t);t.select();try{navigator.clipboard.writeText(t.value);}catch(err){try{document.execCommand('copy');}catch(e2){}}el.textContent='Copied';setTimeout(()=>{el.textContent='Copy';},1500);}
+  else if(a==='shuffle'){G.L=randLayout(G.L);setup();}
+  else if(a==='ready')ready();
+  else if(a==='tool'){G.tool=el.dataset.k;game();}
+  else if(a==='fire')fire(+el.dataset.r,+el.dataset.c);
+});
+main.addEventListener('change',e=>{
+  const s=e.target.dataset.s;if(!s||!G)return;
+  if(s==='fw'||s==='patch'){G.L[s]=+e.target.value;setup();}
+});
+main.addEventListener('input',e=>{if(e.target.dataset.s==='nick'&&G)G.nick=e.target.value;});
+menu();
+})();
+</script>
+</body>
+</html>
