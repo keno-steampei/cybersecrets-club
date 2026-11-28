@@ -181,12 +181,44 @@ ul.tips li{margin:.25em 0}
   body{background:#fff;color:#000;font-size:12pt}
   .card{border:1px solid #999}
 }
+
+.header-menu-container {
+  display: flex;
+  align-items: center;
+}
+
+.header-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.header-menu li {
+  flex: 0 1 auto;
+}
+
+.header-menu a {
+  display: inline-block;
+  text-decoration: none;
+  white-space: nowrap;
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <button class="brand" data-act="home" aria-label="Night Shift home"><i></i>Night Shift</button>
+    <div class="header-menu-container">
+      <ul class="header-menu">
+        <li><a href="./network/puzzles/">Puzzle</a></li>
+        <li><a href="./network/uptime-tycoon/">Uptime Tycoon</a></li>
+        <li><a href="./network/subnet-seige/">Subnet Seige</a></li>
+        <li><a href="./encrypt/hashhunt/">Hash Hunt</a></li>
+      </ul>
+    </div>
     <div class="rank" id="rank"></div>
     <button class="tbtn" data-act="theme" id="themeBtn" aria-label="Switch light or dark theme">Theme</button>
   </div>
