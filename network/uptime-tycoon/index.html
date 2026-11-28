@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../global.css">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
 --bg:#F2F3FB;--surface:#fff;--surface2:#E6E8F6;--text:#161A3A;--muted:#4F5586;--line:#C9CEEA;--accent:#FFB547;--accent-ink:#2A1B00;--accent-text:#8A4F00;
@@ -47,6 +48,21 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 </style>
 </head>
 <body>
+<header class="top">
+  <div class="wrap">
+    <button class="brand" data-act="home" aria-label="Night Shift home"><i></i>Night Shift</button>
+    <div class="header-menu-container">
+      <ul class="header-menu">
+        <li><a href="../../network/puzzles/">Puzzle</a></li>
+        <li><a href="../../network/uptime-tycoon/">Uptime Tycoon</a></li>
+        <li><a href="../../network/subnet-seige/">Subnet Seige</a></li>
+        <li><a href="../../encrypt/hashhunt/">Hash Hunt</a></li>
+      </ul>
+    </div>
+    <div class="rank" id="rank"></div>
+    <button class="tbtn" data-act="theme" id="themeBtn" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+</header>
 <div class="wrap">
   <h1>Uptime Tycoon</h1>
   <p class="muted">Grow your data center, but every server is something to defend. Earn credits, buy protection, and triage alerts before attackers cash in.</p>
