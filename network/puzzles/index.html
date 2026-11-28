@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Network Puzzles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Design tokens ===== */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#F2F3FB;--surface:#fff;--surface2:#E6E8F6;--text:#161A3A;--muted:#4F5586;--line:#C9CEEA;--accent:#FFB547;--accent-ink:#2A1B00;--accent-text:#8A4F00;
+--safe:#0B7A55;--safe-bg:#DDF5EC;--danger:#BE2237;--danger-bg:#FBE3E6;--info:#0B64A0;--info-bg:#DDEEFA;--blk-l:62%}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12152B;--surface:#1B2040;--surface2:#262C57;--text:#ECEBFA;--muted:#A5AAD3;--line:#363E70;--accent-text:#FFC36B;--safe:#5BE3B0;--safe-bg:#12392F;--danger:#FF7081;--danger-bg:#41202C;--info:#78CBFF;--info-bg:#16344D;--blk-l:48%}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12152B;--surface:#1B2040;--surface2:#262C57;--text:#ECEBFA;--muted:#A5AAD3;--line:#363E70;--accent-text:#FFC36B;--safe:#5BE3B0;--safe-bg:#12392F;--danger:#FF7081;--danger-bg:#41202C;--info:#78CBFF;--info-bg:#16344D;--blk-l:48%}
+/* ===== Base ===== */
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16.5px;line-height:1.5}
+h1,h2,h3{font-family:'Bricolage Grotesque','Figtree',system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:800}h2{font-size:1.3rem;font-weight:700}h3{font-size:1.02rem;font-weight:700}
+p{margin:0 0 .8em;max-width:70ch}.wrap{max-width:1000px;margin:0 auto;padding:22px 18px 60px}.muted{color:var(--muted)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+/* ===== Components ===== */
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed=true]{outline:3px solid var(--accent-text);outline-offset:1px}
+.lnk{background:none;border:0;padding:0 4px;color:var(--accent-text);font-weight:600;text-decoration:underline}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.tabs,.levels{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tabs button,.levels button{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600}
+.tabs button[aria-selected=true],.levels button[aria-selected=true]{border-color:var(--accent);background:var(--surface2)}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0;border-left:5px solid}.fb.good{background:var(--safe-bg);border-color:var(--safe)}.fb.bad{background:var(--danger-bg);border-color:var(--danger)}.fb.info{background:var(--info-bg);border-color:var(--info)}
+.fb p:last-child{margin:0}
+input[type=text],select{padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:var(--surface);width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+label{display:block;font-size:.85rem;font-weight:600;margin:8px 0 3px}
+table.t{border-collapse:collapse;width:100%;font-size:.9rem}table.t td,table.t th{padding:4px 8px;border-top:1px solid var(--line);text-align:left}
+details{margin-bottom:12px}summary{cursor:pointer;font-weight:600}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:780px){.split{grid-template-columns:1fr}}
+/* ===== Subnet Blocks ===== */
+.need{padding:8px 0;border-top:1px solid var(--line)}.need:first-child{border-top:0}
+.nb{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:2px solid transparent;border-radius:10px;padding:6px}
+.nb[aria-pressed=true]{border-color:var(--accent);background:var(--surface2)}
+.sw{width:14px;height:14px;border-radius:4px;background:hsl(var(--h) 65% var(--blk-l));flex:none}
+.pfx{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pfx button{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.88rem}
+.pfx button[aria-pressed=true]{border-color:var(--accent);background:var(--surface2);font-weight:700}
+.addr{display:grid;grid-template-columns:40px repeat(8,minmax(0,1fr));gap:3px;align-items:center}
+.addr .rl{font-size:.7rem;color:var(--muted);text-align:right;padding-right:4px}
+.cell{aspect-ratio:1.4;min-width:0;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--surface)}
+.cell.own{background:hsl(var(--h) 65% var(--blk-l));border-color:transparent}
+.cell.pv{outline:3px solid var(--accent);outline-offset:-2px}.cell.pv.bad{outline-color:var(--danger)}
+/* ===== Cable Craft ===== */
+svg.topo{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:block}
+.dev{cursor:pointer}.dev rect{fill:var(--surface2);stroke:var(--line);stroke-width:2}
+.dev.sel rect{stroke:var(--accent);stroke-width:4}.dev.pend rect{stroke:var(--info);stroke-width:4;stroke-dasharray:5 3}
+.dev text{fill:var(--text);text-anchor:middle;font-family:'Figtree',sans-serif}.dev .k{font-size:9px;fill:var(--muted);letter-spacing:.06em}.dev .n{font-size:13px;font-weight:700}.dev .a{font-size:10px;fill:var(--muted)}
+.cab{stroke:var(--muted);stroke-width:3;stroke-linecap:round}
+.res{list-style:none;padding:0;margin:8px 0}.res li{padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:.93rem;border-left:4px solid}
+.res li.ok{background:var(--safe-bg);border-color:var(--safe)}.res li.no{background:var(--danger-bg);border-color:var(--danger)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Network Puzzles</h1>
+  <p class="muted">Two ways to learn how networks fit together: carve up address space, then wire up a working network.</p>
+  <div id="app"></div>
+</div>
+
+<!-- ============================================================
+     LAYER 1: DATA. Level definitions only. No logic, no DOM.
+     ============================================================ -->
+<script id="data">
+'use strict';
+const SubnetLevels = [
+  {title:'Small school', base:'192.168.1.0', basePrefix:24,
+   intro:'You have one /24 network (256 addresses). Give each group a block big enough for its devices. Remember, two addresses in every block are reserved: the network address and the broadcast address.',
+   needs:[{name:'Teachers',hosts:50},{name:'Library',hosts:20},{name:'Admin',hosts:10}]},
+  {title:'Tight fit', base:'192.168.5.0', basePrefix:24,
+   intro:'Same size network, more groups. Waste too much and something will not fit.',
+   needs:[{name:'Labs',hosts:100},{name:'Wi-Fi',hosts:50},{name:'Staff',hosts:25},{name:'Servers',hosts:10}]},
+  {title:'Links and labs', base:'10.0.0.0', basePrefix:24,
+   intro:'Router-to-router links only need two addresses. Blocks must start on a multiple of their own size, so place the big ones first.',
+   needs:[{name:'Labs',hosts:120},{name:'Guests',hosts:60},{name:'Teachers',hosts:28},{name:'Cameras',hosts:12},{name:'Link A',hosts:2},{name:'Link B',hosts:2}]}
+];
+
+const CableLevels = [
+  {title:'Link up',
+   intro:'Connect both PCs to the switch, then give each PC an address on the same network.',
+   hint:'Use the cable tool to link PC1 to the switch and PC2 to the switch. Try 192.168.1.10 and 192.168.1.11, both with mask /24. No gateway is needed inside one network.',
+   devices:[{id:'pc1',type:'pc',name:'PC1',x:120,y:150},{id:'sw',type:'switch',name:'Switch',x:320,y:150},{id:'pc2',type:'pc',name:'PC2',x:520,y:150}],
+   goals:[{from:'pc1',to:'pc2'}]},
+  {title:'Cross the router',
+   intro:'Two separate networks need a router between them. Cable everything, then configure the PCs and the router.',
+   hint:'Network A: 192.168.10.0/24. Network B: 192.168.20.0/24. Give the router an address on each side (like .1), and point each PC\'s gateway at the router interface on its own network.',
+   devices:[{id:'pc1',type:'pc',name:'PC1',x:60,y:150},{id:'swA',type:'switch',name:'Switch A',x:185,y:150},{id:'r1',type:'router',name:'Router',x:320,y:150},{id:'swB',type:'switch',name:'Switch B',x:455,y:150},{id:'pc2',type:'pc',name:'PC2',x:580,y:150}],
+   goals:[{from:'pc1',to:'pc2'}]},
+  {title:'Fix the office',
+   intro:'The cables are right, but three machines are misconfigured and cannot reach the server. Find and fix each problem.',
+   hint:'Use the check button after every change and read the reasons. Look for a mask that shrinks a network, a missing gateway, and a gateway address that does not match the router.',
+   devices:[
+     {id:'pc1',type:'pc',name:'PC1',x:60,y:60,ip:'10.0.1.10',mask:'/24',gw:'10.0.1.1'},
+     {id:'pc2',type:'pc',name:'PC2',x:60,y:160,ip:'10.0.1.11',mask:'255.255.255.252',gw:'10.0.1.1'},
+     {id:'pc3',type:'pc',name:'PC3',x:60,y:260,ip:'10.0.1.12',mask:'/24',gw:''},
+     {id:'swA',type:'switch',name:'Switch A',x:200,y:160},
+     {id:'r1',type:'router',name:'Router',x:340,y:160,ifaces:{swA:{ip:'10.0.1.1',mask:'/24'},swB:{ip:'10.0.2.1',mask:'/24'}}},
+     {id:'swB',type:'switch',name:'Switch B',x:480,y:160},
+     {id:'srv',type:'server',name:'Server',x:590,y:160,ip:'10.0.2.10',mask:'/24',gw:'10.0.2.254'}],
+   cables:[['pc1','swA'],['pc2','swA'],['pc3','swA'],['swA','r1'],['r1','swB'],['swB','srv']],
+   goals:[{from:'pc1',to:'srv'},{from:'pc2',to:'srv'},{from:'pc3',to:'srv'}]}
+];
+</script>
+
+<!-- ============================================================
+     LAYER 2: MODEL. Pure logic. No DOM access, no rendering.
+     ============================================================ -->
+<script id="model">
+'use strict';
+/** Ip: address and mask arithmetic. */
+const Ip = (() => {
+  const toInt = s => {
+    const p = String(s).trim().split('.');
+    if (p.length !== 4 || p.some(x => !/^\d{1,3}$/.test(x) || +x > 255)) return null;
+    return (((+p[0] << 24) | (+p[1] << 16) | (+p[2] << 8) | +p[3]) >>> 0);
+  };
+  const toStr = n => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+  const maskOf = p => (p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0);
+  const parseMask = s => {
+    s = String(s).trim();
+    if (/^\/?\d{1,2}$/.test(s)) { const p = +s.replace('/', ''); return p >= 0 && p <= 32 ? p : null; }
+    const n = toInt(s);
+    if (n === null) return null;
+    for (let p = 0; p <= 32; p++) if (maskOf(p) === n) return p;
+    return null;
+  };
+  const network = (ip, p) => (ip & maskOf(p)) >>> 0;
+  const sameSubnet = (a, b, p) => network(a, p) === network(b, p);
+  const size = p => Math.pow(2, 32 - p);
+  const usable = p => Math.max(0, size(p) - 2);
+  const minPrefixFor = hosts => { for (let p = 30; p >= 1; p--) if (usable(p) >= hosts) return p; return null; };
+  const isHostAddr = (ip, p) => p >= 31 || (ip !== network(ip, p) && ip !== network(ip, p) + size(p) - 1);
+  return Object.freeze({ toInt, toStr, maskOf, parseMask, network, sameSubnet, size, usable, minPrefixFor, isHostAddr });
+})();
+
+/** Planner: the rules of the Subnet Blocks puzzle. State is a plain object. */
+const Planner = (() => {
+  const UNIT = 4; // smallest block is a /30
+  const create = level => ({ level, placed: {} });
+  const total = st => Ip.size(st.level.basePrefix);
+
+  function place(st, name, prefix, offset) {
+    const need = st.level.needs.find(n => n.name === name);
+    if (!need) return { ok: false, msg: 'Pick a group first.' };
+    const size = Ip.size(prefix);
+    if (Ip.usable(prefix) < need.hosts)
+      return { ok: false, msg: `A /${prefix} has only ${Ip.usable(prefix)} usable addresses, but ${name} needs ${need.hosts}.` };
+    if (offset % size !== 0)
+      return { ok: false, msg: `A /${prefix} block holds ${size} addresses, so it must start on a multiple of ${size}. Move it to the start of a block.` };
+    if (offset + size > total(st)) return { ok: false, msg: 'That block runs past the end of the network.' };
+    const clash = Object.entries(st.placed).find(([n, b]) =>
+      n !== name && offset < b.offset + Ip.size(b.prefix) && b.offset < offset + size);
+    if (clash) return { ok: false, msg: `That overlaps ${clash[0]}.` };
+    st.placed[name] = { prefix, offset };
+    return { ok: true, msg: `${name} placed as /${prefix}.` };
+  }
+  const remove = (st, name) => { delete st.placed[name]; };
+  const ownerAt = (st, offset) => {
+    const hit = Object.entries(st.placed).find(([, b]) => offset >= b.offset && offset < b.offset + Ip.size(b.prefix));
+    return hit ? hit[0] : null;
+  };
+  /** Aligned start offset a block of this prefix would take if placed at cell index i. */
+  const alignedOffset = (prefix, cellIndex) => { const s = Ip.size(prefix); return Math.floor(cellIndex * UNIT / s) * s; };
+  function rangeOf(st, name) {
+    const b = st.placed[name], base = Ip.toInt(st.level.base) + b.offset, size = Ip.size(b.prefix);
+    return { cidr: `${Ip.toStr(base)}/${b.prefix}`, first: Ip.toStr(base + 1), last: Ip.toStr(base + size - 2) };
+  }
+  function summary(st) {
+    const needs = st.level.needs;
+    const used = Object.values(st.placed).reduce((s, b) => s + Ip.size(b.prefix), 0);
+    const ideal = needs.reduce((s, n) => s + Ip.size(Ip.minPrefixFor(n.hosts)), 0);
+    const complete = needs.every(n => st.placed[n.name]);
+    const stars = !complete ? 0 : used === ideal ? 3 : used - ideal <= 32 ? 2 : 1;
+    return { complete, used, ideal, total: total(st), stars };
+  }
+  return Object.freeze({ UNIT, create, place, remove, ownerAt, alignedOffset, rangeOf, summary });
+})();
+
+/** NetSim: topology and ping simulation for Cable Craft. */
+const NetSim = (() => {
+  const PORTS = { pc: 1, server: 1, switch: 8, router: 3 };
+  const isHost = d => d.type === 'pc' || d.type === 'server';
+  const fail = reason => ({ ok: false, reason });
+
+  function create(level) {
+    const devices = {};
+    level.devices.forEach(d => {
+      devices[d.id] = { id: d.id, type: d.type, name: d.name, x: d.x, y: d.y,
+        ip: d.ip || '', mask: d.mask || '', gw: d.gw || '', ifaces: JSON.parse(JSON.stringify(d.ifaces || {})) };
+    });
+    return { devices, cables: (level.cables || []).map(c => c.slice()) };
+  }
+  const cableIndex = (t, a, b) => t.cables.findIndex(c => (c[0] === a && c[1] === b) || (c[0] === b && c[1] === a));
+  const degree = (t, id) => t.cables.filter(c => c.includes(id)).length;
+  const neighbors = (t, id) => t.cables.filter(c => c.includes(id)).map(c => (c[0] === id ? c[1] : c[0]));
+
+  function toggleCable(t, a, b) {
+    if (a === b) return { ok: false, msg: 'Pick two different devices.' };
+    const i = cableIndex(t, a, b);
+    if (i >= 0) { t.cables.splice(i, 1); return { ok: true, msg: 'Cable removed.' }; }
+    for (const id of [a, b])
+      if (degree(t, id) >= PORTS[t.devices[id].type]) return { ok: false, msg: `${t.devices[id].name} has no free ports.` };
+    t.cables.push([a, b]);
+    return { ok: true, msg: 'Cable connected.' };
+  }
+
+  /** Layer-2 domains: routers separate networks, everything else joins them. */
+  function domains(t) {
+    const parent = {};
+    const find = x => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+    Object.keys(t.devices).forEach(id => { parent[id] = id; });
+    t.cables.forEach(([a, b]) => {
+      if (t.devices[a].type !== 'router' && t.devices[b].type !== 'router') parent[find(a)] = find(b);
+    });
+    return {
+      of: id => find(id),
+      iface: (r, n) => (t.devices[n].type === 'router' ? 'link:' + [r, n].sort().join('-') : find(n))
+    };
+  }
+  const hostCfg = d => ({ ip: Ip.toInt(d.ip), p: Ip.parseMask(d.mask), gw: d.gw.trim() ? Ip.toInt(d.gw) : null });
+  const ifaceList = (t, rid) => neighbors(t, rid).map(n => {
+    const f = t.devices[rid].ifaces[n] || {};
+    return { n, ip: Ip.toInt(f.ip || ''), p: Ip.parseMask(f.mask || '') };
+  });
+  function owners(t, dom, D) {
+    const out = [];
+    Object.values(t.devices).forEach(d => {
+      if (isHost(d)) { const c = hostCfg(d); if (c.ip !== null && D.of(d.id) === dom) out.push({ ip: c.ip, id: d.id }); }
+      else if (d.type === 'router')
+        ifaceList(t, d.id).forEach(f => { if (f.ip !== null && D.iface(d.id, f.n) === dom) out.push({ ip: f.ip, id: d.id, router: true }); });
+    });
+    return out;
+  }
+  function deliver(t, dom, ip, D) {
+    const m = owners(t, dom, D).filter(o => o.ip === ip);
+    return m.length > 1 ? { conflict: true } : m[0] || null;
+  }
+
+  /** One direction of travel from a host to a destination IP. */
+  function route(t, srcId, dstIp) {
+    const D = domains(t), s = t.devices[srcId], c = hostCfg(s), nm = s.name, dom = D.of(srcId);
+    if (c.ip === null || c.p === null) return fail(`${nm} needs a valid IP address and subnet mask.`);
+    if (!Ip.isHostAddr(c.ip, c.p)) return fail(`${nm}'s address is the network or broadcast address of its subnet, which a device cannot use.`);
+    const arrive = (domain, ip, path, where) => {
+      const o = deliver(t, domain, ip, D);
+      if (o && o.conflict) return fail(`Two devices on that network use ${Ip.toStr(ip)}. Every address must be unique.`);
+      if (!o) return fail(`${where} but nothing there answered for ${Ip.toStr(ip)}. Check the cables and the address.`);
+      return { ok: true, path: path.concat(o.id) };
+    };
+    if (Ip.sameSubnet(dstIp, c.ip, c.p)) return arrive(dom, dstIp, [srcId], `${Ip.toStr(dstIp)} is on ${nm}'s own network,`);
+    if (c.gw === null) return fail(`${Ip.toStr(dstIp)} is on a different network and ${nm} has no default gateway.`);
+    if (!Ip.sameSubnet(c.gw, c.ip, c.p)) return fail(`${nm}'s gateway ${Ip.toStr(c.gw)} is not on its own network, so ${nm} cannot reach it.`);
+    const g = deliver(t, dom, c.gw, D);
+    if (!g || g.conflict || !g.router) return fail(`Nothing answered at ${nm}'s gateway ${Ip.toStr(c.gw)}. The gateway must be a router interface on this network.`);
+    const r = t.devices[g.id];
+    for (const f of ifaceList(t, r.id)) {
+      if (f.ip === null || f.p === null || !Ip.sameSubnet(dstIp, f.ip, f.p)) continue;
+      return arrive(D.iface(r.id, f.n), dstIp, [srcId, r.id], `${r.name} found the network,`);
+    }
+    return fail(`${r.name} has no route to ${Ip.toStr(dstIp)}.`);
+  }
+
+  /** A ping succeeds only if the request arrives AND the reply gets back. */
+  function ping(t, srcId, dstId) {
+    const s = t.devices[srcId], d = t.devices[dstId], sc = hostCfg(s), dc = hostCfg(d);
+    if (sc.ip === null) return { ok: false, reason: `${s.name} has no valid IP address yet.`, path: [] };
+    if (dc.ip === null) return { ok: false, reason: `${d.name} has no valid IP address yet.`, path: [] };
+    const out = route(t, srcId, dc.ip);
+    if (!out.ok) return { ok: false, reason: out.reason, path: [] };
+    const back = route(t, dstId, sc.ip);
+    if (!back.ok) return { ok: false, reason: `The ping reached ${d.name}, but the reply could not get back. ${back.reason}`, path: out.path };
+    return { ok: true, reason: 'Request and reply both made it.', path: out.path };
+  }
+  const checkGoals = (t, goals) => goals.map(g => ({ goal: g, res: ping(t, g.from, g.to) }));
+  return Object.freeze({ PORTS, isHost, create, toggleCable, neighbors, ping, checkGoals });
+})();
+
+/** Progress: persistence behind a tiny interface. */
+const Progress = (() => {
+  const KEY = 'netpuzzles.v1';
+  let data = { subnet: {}, cable: {} };
+  try { const r = localStorage.getItem(KEY); if (r) data = Object.assign(data, JSON.parse(r)); } catch (e) { /* storage unavailable */ }
+  return Object.freeze({
+    isDone: (game, i) => !!data[game][i],
+    mark(game, i) { data[game][i] = true; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ } }
+  });
+})();
+</script>
+
+<!-- ============================================================
+     LAYER 3: VIEWS. State in, HTML string out. No state changes.
+     ============================================================ -->
+<script id="view">
+'use strict';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hue = i => (i * 57) % 360;
+
+const SubnetView = (() => {
+  const PREFIXES = [25, 26, 27, 28, 29, 30];
+  const cheatSheet = () => `<details><summary>Cheat sheet</summary><div class="card" style="margin-top:8px">
+    <p class="muted">A /N block holds 2^(32-N) addresses. Two are reserved, so usable hosts = addresses minus 2.</p>
+    <table class="t"><tr><th>Prefix</th><th>Addresses</th><th>Usable hosts</th></tr>
+    ${[24, 25, 26, 27, 28, 29, 30].map(p => `<tr><td>/${p}</td><td>${Ip.size(p)}</td><td>${Ip.usable(p)}</td></tr>`).join('')}</table></div></details>`;
+
+  function needsHTML(s) {
+    return s.st.level.needs.map((n, i) => {
+      const placed = s.st.placed[n.name], r = placed && Planner.rangeOf(s.st, n.name);
+      return `<div class="need" style="--h:${hue(i)}"><button class="nb" data-act="pick" data-name="${esc(n.name)}" aria-pressed="${s.sel === n.name}">
+        <span class="sw"></span><b>${esc(n.name)}</b><span class="muted">needs ${n.hosts} hosts</span></button>
+        ${placed ? `<div class="muted" style="font-size:.88rem;padding-left:6px">${r.cidr}: hosts ${r.first} to ${r.last}<button class="lnk" data-act="remove" data-name="${esc(n.name)}">Remove</button></div>` : ''}</div>`;
+    }).join('');
+  }
+  function gridHTML(s) {
+    const names = s.st.level.needs.map(n => n.name), cells = Ip.size(s.st.level.basePrefix) / Planner.UNIT;
+    let h = '<div class="addr" role="group" aria-label="Address space">';
+    for (let i = 0; i < cells; i++) {
+      if (i % 8 === 0) h += `<span class="rl">.${i * Planner.UNIT}</span>`;
+      const owner = Planner.ownerAt(s.st, i * Planner.UNIT);
+      h += `<button class="cell ${owner ? 'own' : ''}" ${owner ? `style="--h:${hue(names.indexOf(owner))}" title="${esc(owner)}"` : ''} data-act="place" data-i="${i}" aria-label="Addresses ${i * Planner.UNIT} to ${i * Planner.UNIT + 3}${owner ? ', ' + esc(owner) : ', free'}"></button>`;
+    }
+    return h + '</div>';
+  }
+  function render(s, levelDone) {
+    const L = s.st.level, sum = Planner.summary(s.st);
+    return `<div class="levels" role="tablist">${SubnetLevels.map((lv, i) => `<button role="tab" data-act="level" data-i="${i}" aria-selected="${i === s.idx}">${i + 1}. ${lv.title}${levelDone(i) ? ' ✓' : ''}</button>`).join('')}</div>
+    <div class="card"><h2>${L.title}: ${L.base}/${L.basePrefix}</h2><p>${L.intro}</p></div>
+    <div class="split"><div class="card"><h3>Who needs addresses?</h3>${needsHTML(s)}
+      <h3 style="margin-top:12px">Block size</h3><div class="pfx" role="group" aria-label="Block size">${PREFIXES.map(p => `<button data-act="prefix" data-p="${p}" aria-pressed="${s.prefix === p}">/${p} · ${Ip.usable(p)} hosts</button>`).join('')}</div>
+      <p class="muted" style="font-size:.88rem">Choose a group, choose a size, then click the address map. Each square is 4 addresses.</p></div>
+      <div class="card"><h3>Address map</h3>${gridHTML(s)}</div></div>
+    <div aria-live="polite">${s.msg ? `<div class="fb ${s.msg.ok ? 'good' : 'bad'}"><p>${esc(s.msg.text)}</p></div>` : ''}
+    ${sum.complete ? `<div class="fb good"><p><b>Network planned. ${'★'.repeat(sum.stars)}${'☆'.repeat(3 - sum.stars)}</b> You used ${sum.used} of ${sum.total} addresses. The smallest possible plan uses ${sum.ideal}.${sum.stars < 3 ? ' Try right-sizing each block for a perfect score.' : ' Perfect right-sizing.'}</p>
+      ${s.idx < SubnetLevels.length - 1 ? '<button class="btn" data-act="next">Next level</button>' : ''}</div>` : ''}</div>${cheatSheet()}`;
+  }
+  /** Highlights a placement preview without re-rendering the grid. */
+  function paintPreview(root, cellIdxs, ok) {
+    root.querySelectorAll('.cell.pv').forEach(c => c.classList.remove('pv', 'bad'));
+    cellIdxs.forEach(i => { const c = root.querySelector(`.cell[data-i="${i}"]`); if (c) c.classList.add('pv', ok ? 'ok' : 'bad'); });
+  }
+  return Object.freeze({ render, paintPreview });
+})();
+
+const CableView = (() => {
+  const KIND = { pc: 'PC', server: 'SERVER', switch: 'SWITCH', router: 'ROUTER' };
+  function svg(c) {
+    const t = c.topo, W = 640, H = 330;
+    const lines = t.cables.map(([a, b]) => { const A = t.devices[a], B = t.devices[b]; return `<line class="cab" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`; }).join('');
+    const devs = Object.values(t.devices).map(d => `<g class="dev ${c.sel === d.id ? 'sel' : ''} ${c.pending === d.id ? 'pend' : ''}" tabindex="0" role="button" data-act="dev" data-id="${d.id}" aria-label="${esc(d.name)}">
+      <rect x="${d.x - 40}" y="${d.y - 26}" width="80" height="52" rx="10"/><text class="k" x="${d.x}" y="${d.y - 11}">${KIND[d.type]}</text>
+      <text class="n" x="${d.x}" y="${d.y + 5}">${esc(d.name)}</text><text class="a" x="${d.x}" y="${d.y + 19}">${NetSim.isHost(d) ? esc(d.ip) : ''}</text></g>`).join('');
+    return `<svg class="topo" viewBox="0 0 ${W} ${H}" role="group" aria-label="Network diagram">${lines}${devs}</svg>`;
+  }
+  function configPanel(c) {
+    const d = c.sel && c.topo.devices[c.sel];
+    if (!d) return '<p class="muted">Select a device to configure it. Turn on the cable tool to connect devices.</p>';
+    if (d.type === 'switch') return `<h3>${esc(d.name)}</h3><p class="muted">Switches pass traffic along inside a network. They need no settings.</p>`;
+    if (NetSim.isHost(d)) return `<h3>${esc(d.name)}</h3>
+      <label for="f-ip">IP address</label><input id="f-ip" type="text" data-field="ip" value="${esc(d.ip)}" placeholder="192.168.1.10" autocomplete="off">
+      <label for="f-mask">Subnet mask (like /24 or 255.255.255.0)</label><input id="f-mask" type="text" data-field="mask" value="${esc(d.mask)}" placeholder="/24" autocomplete="off">
+      <label for="f-gw">Default gateway (optional)</label><input id="f-gw" type="text" data-field="gw" value="${esc(d.gw)}" placeholder="192.168.1.1" autocomplete="off">`;
+    const ns = NetSim.neighbors(c.topo, d.id);
+    return `<h3>${esc(d.name)} interfaces</h3>` + (ns.length ? ns.map(n => {
+      const f = d.ifaces[n] || {};
+      return `<label for="i-${n}">Port toward ${esc(c.topo.devices[n].name)}: IP and mask</label>
+        <div class="row" style="margin:0"><input id="i-${n}" type="text" data-iface="${n}" data-field="ip" value="${esc(f.ip || '')}" placeholder="10.0.1.1" aria-label="IP toward ${esc(c.topo.devices[n].name)}" autocomplete="off">
+        <input type="text" data-iface="${n}" data-field="mask" value="${esc(f.mask || '')}" placeholder="/24" aria-label="Mask toward ${esc(c.topo.devices[n].name)}" style="max-width:110px" autocomplete="off"></div>`;
+    }).join('') : '<p class="muted">Cable this router to something first.</p>');
+  }
+  function results(c) {
+    if (!c.results) return '';
+    const nm = id => esc(c.topo.devices[id].name);
+    const items = c.results.map(r => `<li class="${r.res.ok ? 'ok' : 'no'}"><b>${r.res.ok ? '✓' : '✗'} ${nm(r.goal.from)} to ${nm(r.goal.to)}</b><br>${esc(r.res.reason)}${r.res.ok ? '<br><span class="muted">Path: ' + r.res.path.map(nm).join(' → ') + '</span>' : ''}</li>`).join('');
+    return `<ul class="res" aria-live="polite">${items}</ul>`;
+  }
+  function render(c, levelDone) {
+    const L = CableLevels[c.idx], hosts = Object.values(c.topo.devices).filter(NetSim.isHost);
+    const sel = (name, val) => `<select data-pick="${name}" aria-label="Ping ${name}">${hosts.map(h => `<option value="${h.id}" ${val === h.id ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}</select>`;
+    const allOk = c.results && c.results.every(r => r.res.ok);
+    return `<div class="levels" role="tablist">${CableLevels.map((lv, i) => `<button role="tab" data-act="level" data-i="${i}" aria-selected="${i === c.idx}">${i + 1}. ${lv.title}${levelDone(i) ? ' ✓' : ''}</button>`).join('')}</div>
+    <div class="card"><h2>${L.title}</h2><p>${L.intro}</p><details><summary>Hint</summary><p style="margin-top:6px">${esc(L.hint)}</p></details>
+      <p><b>Goals:</b> ${L.goals.map(g => `${esc(c.topo.devices[g.from].name)} can ping ${esc(c.topo.devices[g.to].name)}`).join('; ')}</p></div>
+    <div class="row"><button class="btn ${c.tool ? '' : 'ghost'}" data-act="tool" aria-pressed="${c.tool}">Cable tool ${c.tool ? 'on' : 'off'}</button>
+      <span class="muted" aria-live="polite">${esc(c.msg || (c.tool ? 'Click two devices to connect or disconnect them.' : 'Click a device to configure it.'))}</span></div>
+    ${svg(c)}
+    <div class="split" style="margin-top:14px"><div class="card">${configPanel(c)}</div>
+      <div class="card"><h3>Test the network</h3><div class="row"><button class="btn" data-act="check">Check goals</button><button class="btn ghost" data-act="reset">Reset level</button></div>
+      <div class="row">${sel('src', c.src)} <span>pings</span> ${sel('dst', c.dst)} <button class="btn ghost" data-act="ping">Ping</button></div>
+      ${results(c)}${allOk ? `<div class="fb good"><p><b>Network working.</b> Every goal passes.</p>${c.idx < CableLevels.length - 1 ? '<button class="btn" data-act="next">Next level</button>' : ''}</div>` : ''}</div></div>`;
+  }
+  return Object.freeze({ render });
+})();
+
+const AppView = {
+  shell: (tab, body) => `<div class="tabs" role="tablist"><button role="tab" data-act="tab" data-tab="subnet" aria-selected="${tab === 'subnet'}">Subnet Blocks</button>
+    <button role="tab" data-act="tab" data-tab="cable" aria-selected="${tab === 'cable'}">Cable Craft</button></div>${body}`
+};
+</script>
+
+<!-- ============================================================
+     LAYER 4: CONTROLLERS. Events in, model calls, then re-render.
+     ============================================================ -->
+<script id="controller">
+'use strict';
+const root = document.getElementById('app');
+
+const SubnetController = (() => {
+  let s;
+  const start = idx => { s = { idx, st: Planner.create(SubnetLevels[idx]), sel: SubnetLevels[idx].needs[0].name, prefix: null, msg: null }; };
+  start(0);
+  const render = () => SubnetView.render(s, i => Progress.isDone('subnet', i));
+  const cellsFor = i => { // cells covered by the aligned block under the pointer
+    const off = Planner.alignedOffset(s.prefix, i), n = Ip.size(s.prefix) / Planner.UNIT;
+    return Array.from({ length: n }, (_, k) => off / Planner.UNIT + k);
+  };
+  function act(a, el) {
+    if (a === 'level') start(+el.dataset.i);
+    else if (a === 'next') start(s.idx + 1);
+    else if (a === 'pick') { s.sel = el.dataset.name; s.msg = null; }
+    else if (a === 'prefix') { s.prefix = +el.dataset.p; s.msg = null; }
+    else if (a === 'remove') { Planner.remove(s.st, el.dataset.name); s.msg = null; }
+    else if (a === 'place') {
+      if (!s.prefix) s.msg = { ok: false, text: 'Choose a block size first.' };
+      else {
+        const r = Planner.place(s.st, s.sel, s.prefix, Planner.alignedOffset(s.prefix, +el.dataset.i));
+        s.msg = { ok: r.ok, text: r.msg };
+        if (r.ok) {
+          const next = s.st.level.needs.find(n => !s.st.placed[n.name]);
+          if (next) s.sel = next.name;
+          if (Planner.summary(s.st).complete) Progress.mark('subnet', s.idx);
+        }
+      }
+    }
+  }
+  function hover(el) {
+    if (!s.prefix) return;
+    const i = +el.dataset.i, idxs = cellsFor(i);
+    const need = s.st.level.needs.find(n => n.name === s.sel);
+    const ok = need && Ip.usable(s.prefix) >= need.hosts && idxs.every(k => !Planner.ownerAt(s.st, k * Planner.UNIT) || Planner.ownerAt(s.st, k * Planner.UNIT) === s.sel);
+    SubnetView.paintPreview(root, idxs, ok);
+  }
+  return { render, act, hover };
+})();
+
+const CableController = (() => {
+  let c;
+  function start(idx) {
+    const topo = NetSim.create(CableLevels[idx]), hosts = Object.values(topo.devices).filter(NetSim.isHost);
+    c = { idx, topo, tool: false, pending: null, sel: null, results: null, msg: '', src: hosts[0].id, dst: hosts[hosts.length - 1].id };
+  }
+  start(0);
+  const render = () => CableView.render(c, i => Progress.isDone('cable', i));
+  const show = list => { c.results = list; if (list.every(r => r.res.ok)) Progress.mark('cable', c.idx); };
+  function act(a, el) {
+    if (a === 'level') start(+el.dataset.i);
+    else if (a === 'next') start(c.idx + 1);
+    else if (a === 'reset') start(c.idx);
+    else if (a === 'tool') { c.tool = !c.tool; c.pending = null; c.msg = ''; }
+    else if (a === 'dev') {
+      const id = el.dataset.id;
+      if (!c.tool) { c.sel = id; c.msg = ''; }
+      else if (!c.pending) { c.pending = id; c.msg = 'Now click the second device.'; }
+      else { c.msg = NetSim.toggleCable(c.topo, c.pending, id).msg; c.pending = null; c.results = null; }
+    }
+    else if (a === 'check') show(NetSim.checkGoals(c.topo, CableLevels[c.idx].goals));
+    else if (a === 'ping') { if (c.src === c.dst) c.msg = 'Pick two different devices.'; else show([{ goal: { from: c.src, to: c.dst }, res: NetSim.ping(c.topo, c.src, c.dst) }]); }
+  }
+  function edit(el) {
+    const d = c.topo.devices[c.sel]; if (!d) return false;
+    if (el.dataset.iface) { d.ifaces[el.dataset.iface] = Object.assign({}, d.ifaces[el.dataset.iface], { [el.dataset.field]: el.value }); }
+    else d[el.dataset.field] = el.value;
+    c.results = null; return true;
+  }
+  const pick = el => { c[el.dataset.pick] = el.value; };
+  return { render, act, edit, pick };
+})();
+
+/** App: routes events to the active controller and re-renders. */
+const App = (() => {
+  let tab = 'subnet';
+  const ctl = () => (tab === 'subnet' ? SubnetController : CableController);
+  function render() {
+    const focus = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-id');
+    root.innerHTML = AppView.shell(tab, ctl().render());
+    if (focus) { const el = root.querySelector(`[data-id="${focus}"]`); if (el) el.focus(); }
+  }
+  function onActivate(el) {
+    const a = el.dataset.act;
+    if (a === 'tab') tab = el.dataset.tab; else ctl().act(a, el);
+    render();
+  }
+  root.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) onActivate(el); });
+  root.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-act]')) { e.preventDefault(); onActivate(e.target); }
+  });
+  root.addEventListener('change', e => {
+    if (tab !== 'cable') return;
+    if (e.target.dataset.field) { CableController.edit(e.target); render(); }
+    else if (e.target.dataset.pick) CableController.pick(e.target);
+  });
+  root.addEventListener('mouseover', e => {
+    const el = e.target.closest('.cell[data-act="place"]');
+    if (tab === 'subnet' && el) SubnetController.hover(el);
+  });
+  return { render };
+})();
+App.render();
+</script>
+</body>
+</html>
